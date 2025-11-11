@@ -1,0 +1,100 @@
+tarif = {
+    '3 часа': 150,
+    '5 часов': 220,
+    '7 часов': 330
+}
+
+clients = {
+    "Agent007": {'password': 'qwerty', 'balance': 300},
+}
+
+def login():
+    login = input("Введите логин: ")
+    password = input("Введите пароль: ")
+    if login in clients and clients[login]['password'] == password:
+        print(f"Добро пожаловать {login} в бойцовский клуб")
+        return 
+    else:
+        print("Неверный логин или пароль.")
+        return None
+    
+def register():
+    print("\nРегистрация нового юзера ")
+    while True:
+        login = input("Введите логин: ")
+        if login in clients:
+            print("Такой логин уже существует Попробуйте другой.")
+        else:
+            break
+    password = input("Введите пароль: ")
+    clients[login] = {'password': password, 'balance': 0}
+    print(f"Регистрация успешна! Добро пожаловать, {login}!")
+    return 
+
+def show_balance(user):
+    print(f"\nВаш баланс: {clients[user]['balance']} сом.")
+
+def add_balance(user):
+    try:
+        amount = float(input("Введите сумму для пополнения: "))
+        if amount > 0:
+            clients[user]['balance'] += amount
+            print(f"Баланс пополнен! Теперь у вас {clients[user]['balance']} сом.")
+        else:
+            print("Введите положительное число.")
+    except ValueError:
+        print("Ошибка ввода! Введите число.")
+
+def choose_tarif(user):
+    print("\nДоступные тарифы")
+    for name, price in tarif.items():
+        print(f"{name} — {price} сом.")
+    choice = input("Выберите тариф: ")
+    if choice in tarif:
+        cost = tarif[choice]
+        if clients[user]['balance'] >= cost:
+            clients[user]['balance'] -= cost
+            print(f"Вы выбрали тариф '{choice}'. С вашего баланса списано {cost} сом.")
+            print(f"Остаток: {clients[user]['balance']} сом.")
+        else:
+            print("Недостаточно средств! Пополните баланс.")
+    else:
+        print("Такого тарифа нет.")
+
+def main():
+    print("Добро пожаловать в компьютерный клуб!")
+    answer = input("Вы уже играли у нас раньше? да|нет: ").strip().lower()
+
+    if answer == "нет":
+        user = register()
+    elif answer == "да":
+        user = login()
+        if not user:
+            print("Похоже, вас нет в списке. Давайте зарегистрируемся!")
+            user = register()
+    else:
+        print("Неверный ответ. Завершение программы.")
+        return
+
+    while True:
+        print("\nЧто вы хотите сделать?")
+        print("1. Проверить баланс")
+        print("2. Пополнить баланс")
+        print("3. Выбрать тариф")
+        print("4. Выйти")
+        choice = input("Ваш выбор: ")
+
+        if choice == "1":
+            show_balance(user)
+        elif choice == "2":
+            add_balance(user)
+        elif choice == "3":
+            choose_tarif(user)
+        elif choice == "4":
+            print("До встречи в бойцовском клубе!")
+            break
+        else:
+            print("Неверный выбор, попробуйте снова.")
+
+if __name__ == "__main__":
+    main()
